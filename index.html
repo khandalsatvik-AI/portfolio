@@ -9,7 +9,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 
 <style>
   /* ============================================================
@@ -400,6 +400,62 @@
     }
     html{ scroll-behavior:auto; }
   }
+
+  /* Portfolio visual refresh */
+  :root{
+    --paper:#fff; --paper-2:#f3f5fc; --ink:#10131c;
+    --muted:#525b70; --line:#dbe1ef; --indigo:#2548e6;
+    --indigo-soft:#5669ee; --amber:#3456de; --amber-soft:#aebcff;
+    --font-display:'Geist',system-ui,sans-serif;
+    --font-body:'Geist',system-ui,sans-serif;
+    --section-pad:clamp(64px,8vw,112px);
+  }
+  body::before,body::after{display:none}
+  .nav{background:#fffffff2; border-color:var(--line)}
+  .nav.is-scrolled{background:#fffffff2}
+  .nav-logo{
+    display:inline-grid; place-items:center; width:44px; height:38px;
+    border-radius:12px; background:var(--indigo); color:white; font-weight:750;
+  }
+  .nav-resume{border-radius:999px; border-color:var(--line)}
+  .hero{
+    min-height: min(820px, 100svh);
+    display:grid; place-items:center; padding:120px 0 92px; isolation:isolate;
+    background:radial-gradient(circle,#536bd32b 1px,transparent 1.25px) 50% 50%/23px 23px, white;
+    border-bottom:1px solid var(--line);
+  }
+  .hero-layout{
+    width:min(100%,var(--container)); margin:auto; padding:0 clamp(20px,5vw,48px);
+    display:grid; grid-template-columns: minmax(0,1.03fr) minmax(0,1fr);
+    align-items:center; gap:clamp(18px,3vw,46px);
+  }
+  .hero-inner{padding:0; width:100%; max-width:none; will-change:auto;}
+  .hero-title{font-size:clamp(3.65rem,8.3vw,7.5rem); font-weight:750; letter-spacing:-.085em;}
+  .hero-title .is-italic{font-style:normal; font-weight:750; color:var(--indigo);}
+  .hero-inner .eyebrow{color:var(--indigo); margin-bottom:18px;}
+  .hero-inner .eyebrow::before{display:none}
+  .hero-sub{font-size:clamp(1rem,1.7vw,1.22rem); max-width:35ch; margin-top:20px;}
+  .hero-actions{margin-top:28px; gap:12px}
+  .btn{border-radius:999px}
+  .btn-primary{background:var(--indigo); border-color:var(--indigo)}
+  .btn-primary:hover{background:#1732ba; border-color:#1732ba}
+  .btn-ghost{background:#fff; border-color:#a5afc7}
+  .hero-graphic{
+    position:relative; aspect-ratio:1.14; min-width:0;
+    background:radial-gradient(ellipse at center,#e0e8ff 0%,#f1f5ff 48%,#f7f9ff 78%);
+    border:1px solid #d7e0fa; border-radius:clamp(22px,4vw,48px);
+    overflow:hidden;
+  }
+  #network-canvas{display:block; pointer-events:none;}
+  .scroll-cue{display:none}
+  .skill-card,.project-card{border-radius:20px; overflow:hidden;}
+  .project-art-1{background:linear-gradient(145deg,#1f3fc9,#6d85ff)}
+  @media(max-width:720px){
+    .hero{min-height:auto; padding:100px 0 52px}
+    .hero-layout{grid-template-columns:1fr; gap:32px}
+    .hero-graphic{aspect-ratio:1.65}
+  }
+
 </style>
 </head>
 <body>
@@ -420,7 +476,7 @@
 
 <nav class="nav">
   <div class="nav-inner">
-    <a href="#top" class="nav-logo">SK<span>·</span></a>
+    <a href="#top" class="nav-logo" aria-label="Satvik Khandal, home">SK</a>
     <div class="nav-links">
       <a href="#about">About</a>
       <a href="#skills">Skills</a>
@@ -442,8 +498,8 @@
 </div>
 
 <header class="hero" id="top">
-  <canvas id="network-canvas"></canvas>
-  <div class="hero-inner">
+  <div class="hero-layout">
+    <div class="hero-inner">
     <p class="eyebrow" data-reveal>AI/ML Enthusiast — Competitive Programmer</p>
     <h1 class="hero-title">
       <span data-reveal class="reveal-blur">Satvik</span>
@@ -454,8 +510,9 @@
       <a href="#projects" class="btn btn-primary magnetic">View Projects</a>
       <a href="Satvik_Khandal_Resume.pdf" target="_blank" rel="noopener" class="btn btn-ghost magnetic">Download Résumé</a>
     </div>
+    </div>
+    <div class="hero-graphic" aria-hidden="true"><canvas id="network-canvas"></canvas></div>
   </div>
-  <div class="scroll-cue"><span></span>Scroll</div>
 </header>
 
 <main id="main">
@@ -858,86 +915,64 @@
   /* ---------- Footer year ---------- */
   document.getElementById('year').textContent = new Date().getFullYear();
 
-  /* ---------- Hero network canvas ---------- */
+  /* An original particle orbit for the portfolio hero. */
   const canvas = document.getElementById('network-canvas');
   const ctx = canvas.getContext('2d');
-  let w, h, particles = [];
-  const DOT_COUNT = window.innerWidth < 700 ? 30 : 58;
-  const MAX_DIST = 140;
-  const dotColors = ['#2D3A8C', '#4C5AC0', '#C98A2E'];
-  let mouse = { x: -9999, y: -9999 };
-
-  function resize(){
-    const rect = canvas.parentElement.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = rect.width * dpr;
-    canvas.height = rect.height * dpr;
-    w = canvas.width; h = canvas.height;
-  }
-  function initParticles(){
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    particles = Array.from({ length: DOT_COUNT }, () => ({
-      x: Math.random() * w,
-      y: Math.random() * h,
-      vx: (Math.random() - 0.5) * 0.3 * dpr,
-      vy: (Math.random() - 0.5) * 0.3 * dpr,
-      r: (Math.random() * 1.6 + 1.2) * dpr,
-      c: dotColors[Math.floor(Math.random() * dotColors.length)]
-    }));
-  }
-  canvas.addEventListener('mousemove', e => {
-    const rect = canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    mouse.x = (e.clientX - rect.left) * dpr;
-    mouse.y = (e.clientY - rect.top) * dpr;
-  });
-  canvas.addEventListener('mouseleave', () => { mouse.x = -9999; mouse.y = -9999; });
-
-  function step(){
-    ctx.clearRect(0, 0, w, h);
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    for (const p of particles){
-      p.x += p.vx; p.y += p.vy;
-      if (p.x < 0 || p.x > w) p.vx *= -1;
-      if (p.y < 0 || p.y > h) p.vy *= -1;
-      const dx = p.x - mouse.x, dy = p.y - mouse.y;
-      const d = Math.hypot(dx, dy);
-      const reach = 120 * dpr;
-      if (d < reach && d > 0.01){
-        const f = (reach - d) / reach;
-        p.x += (dx / d) * f * 1.4;
-        p.y += (dy / d) * f * 1.4;
+  if (ctx){
+    const turn = Math.PI * 2;
+    const particles = Array.from({length: 980}, (_, index) => {
+      const angle = index * 2.399963;
+      const tube = index * 1.756;
+      const radius = 0.61 + Math.cos(tube) * 0.18;
+      return {
+        x: Math.cos(angle) * radius,
+        y: Math.sin(angle) * radius,
+        z: Math.sin(tube) * 0.2,
+        size: 0.55 + (index % 11) * 0.07
+      };
+    });
+    let width, height;
+    function sizeOrbit(){
+      const box = canvas.getBoundingClientRect();
+      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      width = box.width;
+      height = box.height;
+      canvas.width = width * ratio;
+      canvas.height = height * ratio;
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    }
+    function drawOrbit(time){
+      ctx.clearRect(0, 0, width, height);
+      const scale = Math.min(width * .55, height * .67);
+      const tilt = 0.63 + Math.sin(time * .00055) * .24;
+      const spin = -0.56 + time * .00018;
+      const c = Math.cos(spin);
+      const s = Math.sin(spin);
+      ctx.fillStyle = '#294be6';
+      for (const dot of particles){
+        const y = dot.y * Math.cos(tilt) - dot.z * Math.sin(tilt);
+        const depth = dot.y * Math.sin(tilt) + dot.z * Math.cos(tilt);
+        const xScreen = dot.x * c - y * s;
+        const yScreen = dot.x * s + y * c;
+        ctx.globalAlpha = .36 + (depth + .8) * .34;
+        ctx.beginPath();
+        ctx.arc(width / 2 + xScreen * scale, height / 2 + yScreen * scale, dot.size, 0, turn);
+        ctx.fill();
       }
+      ctx.globalAlpha = 1;
     }
-    for (let i = 0; i < particles.length; i++){
-      for (let j = i + 1; j < particles.length; j++){
-        const a = particles[i], b = particles[j];
-        const d = Math.hypot(a.x - b.x, a.y - b.y);
-        const maxD = MAX_DIST * dpr;
-        if (d < maxD){
-          ctx.globalAlpha = (1 - d / maxD) * 0.3;
-          ctx.strokeStyle = '#2D3A8C';
-          ctx.lineWidth = 1 * dpr;
-          ctx.beginPath();
-          ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
-          ctx.stroke();
-        }
-      }
+    function animateOrbit(time){
+      drawOrbit(time);
+      requestAnimationFrame(animateOrbit);
     }
-    ctx.globalAlpha = 1;
-    for (const p of particles){
-      ctx.beginPath();
-      ctx.fillStyle = p.c;
-      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    if (!reduceMotion) requestAnimationFrame(step);
+    sizeOrbit();
+    drawOrbit(0);
+    window.addEventListener('resize', () => {
+      sizeOrbit();
+      if (reduceMotion) drawOrbit(0);
+    });
+    if (!reduceMotion) requestAnimationFrame(animateOrbit);
   }
-
-  resize();
-  initParticles();
-  step();
-  window.addEventListener('resize', () => { resize(); });
 })();
 </script>
 
