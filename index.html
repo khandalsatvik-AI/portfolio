@@ -456,6 +456,27 @@
     .hero-graphic{aspect-ratio:1.65}
   }
 
+
+  .hero-title,.hero-title .is-italic{font-weight:650;letter-spacing:-.072em}
+  .hero-title{line-height:.94}
+  .hero-sub{letter-spacing:-.025em;line-height:1.45;margin-top:25px}
+  .hero-actions .btn{min-height:49px;justify-content:space-between;gap:15px;padding:5px 7px 5px 16px}
+  .hero-actions .action-icon{
+    display:grid;place-items:center;width:34px;height:34px;
+    border-radius:50%;background:#fff;color:#2548e6;font-size:1rem;
+  }
+  .hero-actions .btn-ghost .action-icon{background:#edf1ff;color:#182348}
+  .hero-graphic{
+    background:
+      linear-gradient(90deg,transparent calc(50% - .5px),#acbbe950 50%,transparent calc(50% + .5px)),
+      linear-gradient(transparent calc(50% - .5px),#acbbe950 50%,transparent calc(50% + .5px)),
+      radial-gradient(ellipse at center,#e7edff 0%,#f7f9ff 65%,#fff 100%);
+    box-shadow:0 16px 40px -32px #273e9d70,inset 0 1px white;
+  }
+  .hero-graphic::after{
+    content:"";position:absolute;pointer-events:none;inset:12px;
+    border:1px dashed #8d9fd958;border-radius:inherit;
+  }
 </style>
 </head>
 <body>
@@ -507,8 +528,8 @@
     </h1>
     <p class="hero-sub" data-reveal>Building intelligent software through AI, Machine Learning, and problem-solving.</p>
     <div class="hero-actions" data-reveal>
-      <a href="#projects" class="btn btn-primary magnetic">View Projects</a>
-      <a href="Satvik_Khandal_Resume.pdf" target="_blank" rel="noopener" class="btn btn-ghost magnetic">Download Résumé</a>
+      <a href="#projects" class="btn btn-primary magnetic">View Projects <span class="action-icon" aria-hidden="true">↘</span></a>
+      <a href="Satvik_Khandal_Resume.pdf" target="_blank" rel="noopener" class="btn btn-ghost magnetic">Download Résumé <span class="action-icon" aria-hidden="true">↓</span></a>
     </div>
     </div>
     <div class="hero-graphic" aria-hidden="true"><canvas id="network-canvas"></canvas></div>
